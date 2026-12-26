@@ -2,6 +2,8 @@
 
 ## 两个人如何更新
 
+接任务前先查[双人看板](BOARD.md)。共用问题在一个 Issue 中认领和更新，个人实机进度各写各的。下载缓存、生成的 3MF、填写过的现场表和测试输出留在仓库外。
+
 1. 发起人使用本仓的 `work/owner`。同学先 [Fork](https://github.com/Yhx888/xgo-duck-collab/fork)，在自己的 Fork 中从 `main` 建 `work/partner`。只复制默认分支也可以。若以后获得写权限，可直接使用本仓预留的同名分支。
 2. 开始工作前，同步上游 `main`。在 GitHub 上，Fork 的默认分支可点 **Sync fork → Update branch**。有未合并提交时保留现有分支，避免丢弃改动。
 3. 选择自己的工作分支，编辑 [owner.md](owner.md) 或 [partner.md](partner.md)。每次注明范围、最近实测、阻塞点和下一步。多人分别维护各自文件，多个实物按机号分节。板型、进度和结果未知时写“待核”。

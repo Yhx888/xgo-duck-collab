@@ -1,12 +1,27 @@
-# XGO-Duck 双人装配手册
+# XGO-Duck 双人复刻指南
 
 普通脚 · 音视频版 · V5 / V6 结构
 
 这是一份独立整理的复刻记录。两个人可以分别记录进度，按同一套步号核对差异。机械装配和插拔线束时，关机并断开电池、充电器和 USB。动手前先读[安全与上电检查](SAFETY.md)。
 
+**[双人任务看板](BOARD.md) · [下载稳定版](https://github.com/Yhx888/xgo-duck-collab/archive/refs/heads/main.zip) · [下载发起人工作版](https://github.com/Yhx888/xgo-duck-collab/archive/refs/heads/work/owner.zip)**
+
+## 基础装机
+
+先看[已经完成的共用工作](BOARD.md)，再按自己手里的物料进入对应阶段。暂时没有板子，可以先核对打印件和下载资料。只有主板时，做到单板初验即可。
+
+| 阶段 | 打开 | 做到哪里停 |
+| --- | --- | --- |
+| 01 采购与收货 | [单台物料表和分件表](PARTS.md) | 按批次查缺，分清结构、支架和扩展板 |
+| 02 备好文件 | [分组下载与离线校验](DOWNLOAD.md) | 只取需要的资料，已校验的文件可以复用 |
+| 03 打印与补打 | [A1 参数与补打工程生成器](PRINT.md) | 先试配。已有合格件可直接跳过打印 |
+| 04 电脑和主板 | [App Lab、网络、只读初验、安装](SOFTWARE.md) | 确认实板、同版接法和供电后再进入对应阶段 |
+| 05 编号与合装 | [安全检查](SAFETY.md) · [逐只读回单](VALIDATION.md) · [38 步用料与走线](ASSEMBLY.md) | 每台单独编号，断电后对照下方动画合装 |
+| 06 实机验收 | [标定、首次站立、音视频及排错](VALIDATION.md) | 各自记录实测，未核项保留空白 |
+
 ## 打开交互式 3D 装配手册
 
-**[下载整套资料 ZIP](https://github.com/Yhx888/xgo-duck-collab/archive/refs/heads/main.zip)**，解压后用新版 Chrome 或 Edge 打开 [assembly.html](assembly.html)。也可以在 GitHub 文件页点 **Download raw file** 单独下载。无需安装依赖或启动服务。
+解压所选版本的 ZIP，用新版 Chrome 或 Edge 打开 [assembly.html](assembly.html)。也可以在 GitHub 文件页点 **Download raw file** 单独下载。看手册无需安装依赖或启动服务。
 
 每台 182 步。先选 A（V5）或 B（V6），再按实物设置转向支架。搜 `07a` 可以看底座穿线。拖动旋转、滚轮缩放，进度条可停在插头就位前。编号和上电操作须对照官方工具，手册不会连接或驱动机器人。
 
@@ -14,18 +29,15 @@
 
 每个人的进度只保存在自己的浏览器。换设备或更新文件前先到设置导出记录。用 [progress.html](progress.html) 在本地生成摘要，核对后只提交 Markdown 表格。
 
-## 从哪里开始
+## 进阶开发
 
-| 你要做的事 | 打开 |
-| --- | --- |
-| 按手中的结构和板卡选件 | [分件与备料](PARTS.md) |
-| 查询第几步用哪种螺丝、哪根线接哪里 | [38 步装配表](ASSEMBLY.md) · [官方实拍](https://wiki.xgorobot.com/xgo/kb/xgo-duck/duck-guide-06) |
-| 核实舵机编号和开机条件 | [安全与上电检查](SAFETY.md) |
-| 更新进度，提交修正 | [协作流程](CONTRIBUTING.md) · [离线进度工具](progress.html) |
+只装机可以跳过这一节。[电脑端实验报告](LAB.md)汇总了运动模型检查、强化学习训练与回放环境、两个检查点的对比和模拟故障。先看已知结果，版本变化或做新实验时再用 [ONNX 脚本](check-onnx.py)复测。两项模拟失联风险仍待解决，实机按[安全检查](SAFETY.md)准备支撑和停机方式。
 
 ## 查看双方进展
 
-| 参与者 | 已合并的记录 | 工作分支 |
+[双人任务看板](BOARD.md)区分共用任务和逐台验收。按[协作流程](CONTRIBUTING.md)提交摘要。下方文件随当前分支显示，工作版可能领先稳定版。
+
+| 参与者 | 本分支的记录 | 工作分支 |
 | --- | --- | --- |
 | 发起人 | [owner.md](owner.md) | [work/owner](https://github.com/Yhx888/xgo-duck-collab/tree/work/owner) |
 | 同学 | [partner.md](partner.md) | [work/partner](https://github.com/Yhx888/xgo-duck-collab/tree/work/partner)（预留） |
@@ -36,7 +48,7 @@
 
 ## 资料范围
 
-公开版维护装配手册、协作进度和本地检查工具。所有分支、PR、评论与提交历史均公开。仅分享不含身份和设备标识的摘要。请勿上传完整日志、原始进度文件、板端备份、聊天截图、订单、照片、模型包或安装包。
+公开版维护开工资料、装配手册、协作进度、检查工具和实验摘要。所有分支、PR、评论与提交历史均公开。仅分享不含身份和设备标识的摘要。请勿上传完整日志、原始进度文件、板端备份、聊天截图、订单、照片、模型包或安装包。
 
 XGO-Duck by Luwu Dynamics, based on Microduck and microduck_rl by Pollen Robotics. [官方 Wiki](https://wiki.xgorobot.com/xgo/kb/xgo-duck) · [官方硬件仓](https://github.com/LuwuDynamics/xgoduck_hardware) · [官方三维查看器](https://www.xgorobot.com/duck-build/)
 
