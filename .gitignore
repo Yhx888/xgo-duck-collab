@@ -1,0 +1,14 @@
+# 公开资料采用白名单。新增共享文件时先核对内容，再逐项登记。
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/PARTS.md
+!/ASSEMBLY.md
+!/SAFETY.md
+!/CONTRIBUTING.md
+!/owner.md
+!/partner.md
+!/progress.html
+!/assembly.html
+!/LICENSE.md

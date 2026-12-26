@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XGO-Duck · 进度摘要</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f5f7;color:#192134;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1030px;margin:0 auto;padding:32px 18px}
+h1,h2,p{margin:0 0 12px}h1{letter-spacing:-.03em;font-size:30px}h2{font-size:18px}
+header small,b,summary{color:#075eb6}p,small{color:#506078}header small{font-weight:650}
+section,aside{padding:22px;border-radius:20px;border:1px solid #e1e5ec;background:#fff}
+.flex{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input{font:inherit}button,select{padding:8px 12px;border:1px solid #dde3ee;border-radius:12px;background:white;cursor:pointer;color:#145b9c}
+button.primary{background:#096cda;color:#fff;border-color:#096cda}
+button:hover{filter:brightness(.95)}button:focus-visible,select:focus-visible,textarea:focus{outline:3px solid #67a7fb}
+input[type=file]{width:100%;font-size:14px;padding-top:8px}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:18px;align-items:start}
+aside{position:sticky;top:15px}
+summary{cursor:pointer;margin:12px 0}
+#steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#steps label{cursor:pointer;padding:9px 7px;border-radius:10px;background:#f7f8fc;display:flex;align-items:center;gap:6px;font-size:14px}
+#steps label:has(:checked){background:#e4f5ec;color:#145734}
+input[type=checkbox]{accent-color:#127450;width:16px;height:16px;flex:none}
+progress{width:100%;accent-color:#086cd5;height:12px}
+textarea{width:100%;min-height:260px;border:1px solid #dfe5ec;border-radius:12px;padding:12px;font:14px/1.6 ui-monospace,monospace;color:#263750}
+#notice{font-size:14px;margin:9px 0 0;color:#805118}
+@media(max-width:760px){.layout{display:flex;flex-direction:column}aside,section{width:100%;padding:15px}aside{position:static}#steps label{font-size:13px;padding:7px 2px}main{padding:18px 10px}}
+</style>
+</head>
+<body><main>
+<header><small>XGO-Duck / 普通脚音视频版</small><h1>生成可公开的装配进度</h1>
+<p>勾选已核对的整步，或在本地读取 R2 记录。仅生成摘要，关闭页面后不保留输入。请先复制结果。</p></header>
+<section>
+<div class="flex">
+<label>结构 <select id="version"><option>待核</option><option>V5</option><option>V6</option></select></label>
+<label>转向支架 <select id="head"><option>待核</option><option>单大孔</option><option>双矩形孔</option></select></label>
+<button id="clear">清空勾选</button></div>
+<details><summary>从本机 R2 导出文件读取（可选）</summary>
+<p>仅读取本人导出的 JSON。选择机器后点读取，会替换本页勾选。原文件保持不变。分件、上电、编号与标定不计入 38 步。</p>
+<label>本地文件 <input type="file" id="source" accept="application/json,.json"></label>
+<div class="flex"><select id="unit" aria-label="机器"><option value="A">A 台</option><option value="B">B 台</option></select><button id="read">读取这台的记录</button></div>
+</details>
+<p id="notice" role="status">勾选只表示记录状态，不能作为上电许可。任何装配或插拔操作前请断开所有电源。</p></section>
+<div class="layout">
+<section><h2>机械装配　<b id="number"></b></h2><div id="steps"></div></section>
+<aside><h2>待提交的 Markdown</h2><progress id="bar" value="0" max="38"></progress>
+<p>核对后粘贴到自己进度文件的“机械装配”表格。再补一行实测或疑问，通过 PR 同步。半选表示部分完成。</p>
+<textarea id="out" readonly aria-label="进度摘要"></textarea>
+<button class="primary" id="copy">复制摘要</button>
+<p id="copyState" role="status"></p><small>本页无需联网，不会上传文件、连接设备或向 GitHub 写入数据。</small></aside>
+</div>
+</main><script>
+const $ = id => document.getElementById(id);
+const groups = [
+  ["工具与轴承","01a 01b 01c 01d 01e"],
+  ["舵机标签","02a 02b 02c 02d"],
+  ["副舵盘","03a 03b 03c"],
+  ["底板穿线","04a 04b 04c 04d 04e-A 04f-B"],
+  ["机身底座","05a 05b 05c"],
+  ["髋转向支架","06a 06b"],
+  ["髋部接线","07a 07b 07c 07d"],
+  ["腿部连接板","08a-A 08b-B 08c 08d"],
+  ["左大腿","09a 09b 09c"],
+  ["左膝","10a 10b 10c"],
+  ["左踝","11a 11b"],
+  ["左脚掌","12a 12b 12c 12d 12e"],
+  ["左髋转角","13a 13b"],
+  ["左腿合装","14a 14b 14c"],
+  ["左大腿盖","15a 15b"],
+  ["右大腿","16a 16b 16c"],
+  ["右膝","17a 17b 17c"],
+  ["右踝","18a 18b"],
+  ["右脚掌","19a 19b 19c 19d 19e"],
+  ["右髋转角","20a 20b"],
+  ["右腿合装","21a 21b 21c"],
+  ["右大腿盖","22a 22b"],
+  ["脚垫","23a 23b 23c"],
+  ["俯仰支架","24a 24b 24c"],
+  ["转向支架","25a 25b 25c"],
+  ["头部穿线","26a-OLD 26b-NEW 26c 26d"],
+  ["头底壳","27a 27b"],
+  ["头部舵机线","28a 28b 28c 28d"],
+  ["下颌与盖板","29a 29b 29c 29d"],
+  ["音视频模组","30a 30b 30c 30d 30e 30f 30g 30h 30i 30j 30k 30l 30m 30n 30o 30p"],
+  ["主线束","31a 31b 31c 31d 31e"],
+  ["头壳合拢","32a 32b 32c 32d"],
+  ["喙垫","33a 33b"],
+  ["颈部","34a 34b 34c 34d 34e 34f 34g"],
+  ["电池与护壳","35a 35b 35c 35d 35e 35f 35g 35h 35i 35j 35k 35l 35m 35n"],
+  ["机身合装","36a 36b 36c 36d 36e 36f 36g"],
+  ["核对跳过装饰件","37a"],
+  ["断电验收","38a 38b 38c 38d"]
+];
+const pad = n => String(n).padStart(2, "0");
+const boxes = groups.map(([name], i) => {
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.onchange = update;
+  const label = document.createElement("label");
+  label.append(box, pad(i+1)+" "+name);
+  $("steps").append(label);
+  return box;
+});
+function update(){
+  const done=[], partial=[], rest=[];
+  boxes.forEach((box,i) => (box.indeterminate?partial:box.checked?done:rest).push(pad(i+1)));
+  const d=new Date();
+  const date=[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join("-");
+  $("number").textContent=done.length+" / 38";
+  $("bar").value=done.length;
+  $("out").value=[
+    "| 项目 | 本次记录 |","| --- | --- |","| 记录日期 | "+date+" |",
+    "| 结构 / 转向支架 | "+$("version").value+" / "+$("head").value+" |",
+    "| 已完成的整步 | "+done.length+" / 38 · "+(done.join("、")||"无")+" |",
+    "| 进行中的步骤 | "+(partial.join("、")||"无")+" |",
+    "| 其余步骤 | "+(rest.join("、")||"无")+" |"
+  ].join("\n");
+  $("copyState").textContent="";
+}
+$("version").onchange=$("head").onchange=()=>{
+  update();
+  $("notice").textContent="请按实际版本复查 04、08 和 26 步。";
+};
+$("clear").onclick=()=>{
+  boxes.forEach(box=>{box.indeterminate=false;box.checked=false});
+  $("notice").textContent="已清空本页勾选。";
+  update();
+};
+$("read").onclick=async()=>{
+  const file=$("source").files[0], unit=$("unit").value;
+  if(!file||file.size>200000){$("notice").textContent="请选择有效的 R2 导出文件。";return}
+  try{
+    const {format,data}=JSON.parse(await file.text());
+    const log=data[unit].done;
+    if(format!=="XGO-steps-1"||![5,6].includes(data.head)||!log||typeof log!=="object"||Array.isArray(log))throw Error();
+    const single=unit==="A"||data.head===5;
+    const accepted=new Set([unit,single?"OLD":"NEW"]);
+    const states=groups.map(([,keys])=>{
+      const ids=keys.split(" ").map(key=>key.split("-")).filter(([,v])=>!v||accepted.has(v));
+      const n=ids.filter(([id])=>log[id]===true).length;
+      return [n===ids.length,n>0&&n<ids.length];
+    });
+    $("version").value=unit==="A"?"V5":"V6";
+    $("head").value=single?"单大孔":"双矩形孔";
+    boxes.forEach((box,i)=>{[box.checked,box.indeterminate]=states[i]});
+    $("notice").textContent="已读取 "+unit+" 台。只提交下方表格，逐项以实物复核。";
+    update();
+  }catch{
+    $("notice").textContent="无法识别此记录。原有勾选保持不变。";
+  }
+};
+$("copy").onclick=async()=>{
+  const out=$("out");
+  out.select();
+  try{await navigator.clipboard.writeText(out.value);$("copyState").textContent="摘要已复制。"}
+  catch{$("copyState").textContent="已选中摘要，请按 Ctrl+C 或使用系统复制。"}
+};
+update();
+</script></body></html>
