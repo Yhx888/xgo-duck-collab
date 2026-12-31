@@ -11,6 +11,8 @@
 
 ## 装机前逐只编号
 
+先按[单板与首装](SOFTWARE.md)完成软件检查，打印一份[逐只读回表](VALIDATION.md)放在工位。板端针序没有同版依据时，不接扩展板和舵机。
+
 先对照[官方安装指南](https://wiki.xgorobot.com/xgo/kb/xgo-duck/duck-guide-01)核对运行版本，再读[舵机设置](https://wiki.xgorobot.com/xgo/kb/xgo-duck/duck-guide-05)。以下为 AI 0.3.10 的核对要点。其他版本请查对应说明。
 
 | 部位 | 从近端到远端的编号 |
